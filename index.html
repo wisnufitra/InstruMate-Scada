@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Industrial Instrumentation Calculator for Poltek Nuklir Students">
+    <title>InstruMate | SCADA Level Tool</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="scada-container">
+        
+        <header class="top-bar">
+            <div class="status-light blink"></div>
+            <div class="title">INSTRUMATE <span class="version">V.1.0</span></div>
+            <div class="datetime" id="clock">00:00:00</div>
+        </header>
+
+        <nav class="tab-menu">
+            <button class="tab-btn active" onclick="switchTab('scaling')">LINEAR SCALING</button>
+            <button class="tab-btn" onclick="switchTab('reverse')">SIGNAL SIMULATOR</button>
+            <button class="tab-btn" onclick="switchTab('error')">CALIBRATION CHECK</button>
+        </nav>
+
+        <main class="content-area">
+            
+            <section id="scaling" class="panel active">
+                <div class="panel-header">INPUT SIGNAL CONVERTER (4-20mA / 0-10V)</div>
+                
+                <div class="control-grid">
+                    <div class="group-box">
+                        <label>Range Lower Limit (LRV)</label>
+                        <input type="number" id="lrv" value="0" placeholder="0">
+                    </div>
+                    <div class="group-box">
+                        <label>Range Upper Limit (URV)</label>
+                        <input type="number" id="urv" value="100" placeholder="100">
+                    </div>
+                    <div class="group-box">
+                        <label>Input Signal Type</label>
+                        <select id="signal-type">
+                            <option value="4-20">Current (4-20 mA)</option>
+                            <option value="0-20">Current (0-20 mA)</option>
+                            <option value="0-10">Voltage (0-10 V)</option>
+                            <option value="1-5">Voltage (1-5 V)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="group-box highlight-box">
+                        <label>Measured Signal (x)</label>
+                        <div class="input-unit">
+                            <input type="number" id="input-signal" value="12" step="0.01">
+                            <span id="unit-label">mA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-display">
+                    <div class="digital-readout">
+                        <span class="label">PROCESS VALUE (PV)</span>
+                        <h1 id="result-pv">50.00</h1>
+                        <span class="unit-text">Engineering Unit</span>
+                    </div>
+                    
+                    <div class="bar-container">
+                        <div class="bar-fill" id="pv-bar" style="width: 50%;"></div>
+                        <span class="bar-text" id="pv-percent">50%</span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="reverse" class="panel">
+                <div class="panel-header">TRANSMITTER OUTPUT SIMULATOR</div>
+                <p class="info-text">Menghitung arus/tegangan yang harus dikeluarkan transmitter berdasarkan nilai PV.</p>
+                
+                <div class="control-grid">
+                    <div class="group-box">
+                        <label>Range Lower Limit (LRV)</label>
+                        <input type="number" id="rev-lrv" value="0">
+                    </div>
+                    <div class="group-box">
+                        <label>Range Upper Limit (URV)</label>
+                        <input type="number" id="rev-urv" value="100">
+                    </div>
+                    <div class="group-box">
+                        <label>Desired Output Type</label>
+                        <select id="rev-type">
+                            <option value="4-20">4-20 mA</option>
+                            <option value="0-10">0-10 V</option>
+                        </select>
+                    </div>
+
+                    <div class="group-box highlight-box">
+                        <label>Target Process Value</label>
+                        <input type="number" id="rev-pv" value="75">
+                    </div>
+                </div>
+
+                <div class="result-display">
+                    <div class="digital-readout">
+                        <span class="label">REQUIRED OUTPUT</span>
+                        <h1 id="rev-result" class="text-cyan">16.00</h1>
+                        <span class="unit-text" id="rev-unit">mA</span>
+                    </div>
+                </div>
+            </section>
+
+            <section id="error" class="panel">
+                <div class="panel-header">CALIBRATION ERROR CHECK</div>
+                
+                <div class="calibration-grid">
+                    <div class="group-box">
+                        <label>Instrument Span (URV - LRV)</label>
+                        <input type="number" id="cal-span" value="100">
+                    </div>
+                    <div class="group-box">
+                        <label>Max Allowed Error (%)</label>
+                        <input type="number" id="cal-limit" value="0.5">
+                    </div>
+
+                    <div class="separator"></div>
+
+                    <div class="group-box">
+                        <label>Standard Value (Reference)</label>
+                        <input type="number" id="cal-std" value="50.0">
+                    </div>
+                    <div class="group-box">
+                        <label>UUT Value (Measured)</label>
+                        <input type="number" id="cal-uut" value="50.2">
+                    </div>
+                </div>
+
+                <div class="result-display row-layout">
+                    <div class="mini-readout">
+                        <span>Absolute Error</span>
+                        <div id="res-abs">0.20</div>
+                    </div>
+                    <div class="mini-readout">
+                        <span>% Error (F.S)</span>
+                        <div id="res-perc">0.20%</div>
+                    </div>
+                    <div class="status-badge" id="cal-status">PASS</div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer>
+            Poltek Nuklir Utility Tool - Elins Dept.
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
